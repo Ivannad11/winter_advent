@@ -37,14 +37,14 @@ export function Snowfall() {
       canvas.style.height = `${height}px`
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 
-      const count = width < 720 ? 36 : 58
+      const count = width < 720 ? 22 : 34
       flakes = Array.from({ length: count }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
-        r: Math.random() * 1.6 + 0.4,
-        speed: Math.random() * 0.45 + 0.18,
-        drift: Math.random() * 0.35 - 0.12,
-        opacity: Math.random() * 0.35 + 0.12,
+        r: Math.random() * 1.1 + 0.3,
+        speed: Math.random() * 0.28 + 0.1,
+        drift: Math.random() * 0.22 - 0.08,
+        opacity: Math.random() * 0.22 + 0.08,
       }))
     }
 
@@ -52,7 +52,7 @@ export function Snowfall() {
       ctx.clearRect(0, 0, width, height)
       for (const flake of flakes) {
         flake.y += flake.speed
-        flake.x += flake.drift + Math.sin(flake.y * 0.01) * 0.15
+        flake.x += flake.drift + Math.sin(flake.y * 0.01) * 0.1
         if (flake.y > height + 4) {
           flake.y = -4
           flake.x = Math.random() * width
@@ -61,7 +61,7 @@ export function Snowfall() {
         if (flake.x < -4) flake.x = width + 4
 
         ctx.beginPath()
-        ctx.fillStyle = `rgba(236, 228, 214, ${flake.opacity})`
+        ctx.fillStyle = `rgba(138, 116, 82, ${flake.opacity})`
         ctx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2)
         ctx.fill()
       }

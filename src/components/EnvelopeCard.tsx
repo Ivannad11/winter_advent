@@ -1,11 +1,12 @@
-import type { Gift } from '../data/gifts'
+import { romanNumeral, type Gift } from '../data/gifts'
 import type { GiftStatus } from '../lib/storage'
-import { GiftIcon } from './GiftIcon'
+import { GiftMark } from './GiftMark'
 
 interface EnvelopeCardProps {
   gift: Gift
   opened: boolean
   locked: boolean
+  featured?: boolean
   status?: GiftStatus
   shaking: boolean
   onOpen: () => void
@@ -15,11 +16,12 @@ export function EnvelopeCard({
   gift,
   opened,
   locked,
+  featured = false,
   status,
   shaking,
   onOpen,
 }: EnvelopeCardProps) {
-  const number = String(gift.day).padStart(2, '0')
+  const numeral = romanNumeral(gift.id)
 
   return (
     <button
@@ -28,6 +30,7 @@ export function EnvelopeCard({
         'envelope',
         opened ? 'is-open' : 'is-sealed',
         locked ? 'is-locked' : '',
+        featured ? 'is-featured' : '',
         shaking ? 'is-shaking' : '',
         status === 'used' ? 'is-used' : '',
       ]
@@ -36,18 +39,19 @@ export function EnvelopeCard({
       onClick={onOpen}
       aria-label={
         locked
-          ? `${gift.dateLabel}. Откроется ${gift.day} января`
+          ? `${gift.dateLabel}. Откроется ${gift.dateLabel}`
           : opened
-            ? `${gift.title}. Открытый подарок`
-            : `Конверт ${number}, ${gift.dateLabel}`
+            ? `${gift.title}. Открытое приглашение`
+            : `Конверт ${numeral}, ${gift.dateLabel}`
       }
     >
       <span className="envelope-body">
-        <span className="envelope-fold" aria-hidden="true" />
-        <span className="envelope-number">{number}</span>
+        <span className="envelope-flap" aria-hidden="true" />
+        <span className="envelope-edge" aria-hidden="true" />
+        <span className="envelope-number">{numeral}</span>
         {opened ? (
           <>
-            <GiftIcon name={gift.icon} className="envelope-icon" />
+            <GiftMark name={gift.mark} className="envelope-mark" />
             <span className="envelope-title">{gift.title}</span>
             <span className="envelope-meta">
               {status === 'used' ? 'Использовали ✓' : status === 'planned' ? 'В планах' : gift.category}
@@ -56,9 +60,9 @@ export function EnvelopeCard({
         ) : (
           <>
             <span className="envelope-seal" aria-hidden="true">
-              <span />
+              <span>{numeral}</span>
             </span>
-            <span className="envelope-date">{locked ? `Откроется ${gift.day} января` : gift.dateLabel}</span>
+            <span className="envelope-date">{locked ? `Откроется ${gift.dateLabel}` : gift.dateLabel}</span>
           </>
         )}
       </span>

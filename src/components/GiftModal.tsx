@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import type { Gift } from '../data/gifts'
+import { CALENDAR, placeLabel, romanNumeral, type Gift } from '../data/gifts'
 import type { GiftStatus } from '../lib/storage'
-import { GiftIcon } from './GiftIcon'
+import { GiftMark } from './GiftMark'
 
 interface GiftModalProps {
   gift: Gift
@@ -13,7 +13,7 @@ interface GiftModalProps {
   onUsed: () => void
 }
 
-const HOLD_MS = 980
+const HOLD_MS = 1100
 
 export function GiftModal({
   gift,
@@ -71,11 +71,11 @@ export function GiftModal({
     stopHold()
     setProgress(1)
     setPhase('opening')
-    burstSparks(canvasRef.current)
+    shimmer(canvasRef.current)
     window.setTimeout(() => {
       setPhase('revealed')
       onRevealed()
-    }, reduceMotion ? 80 : 720)
+    }, reduceMotion ? 80 : 780)
   }
 
   const startHold = () => {
@@ -95,7 +95,7 @@ export function GiftModal({
       holdRef.current = window.requestAnimationFrame(tick)
     }
     holdRef.current = window.requestAnimationFrame(tick)
-    if (navigator.vibrate) navigator.vibrate(10)
+    if (navigator.vibrate) navigator.vibrate(8)
   }
 
   const cancelHold = () => {
@@ -120,7 +120,7 @@ export function GiftModal({
 
         {phase !== 'revealed' ? (
           <div className="unwrap">
-            <p className="unwrap-kicker">Конверт {String(gift.day).padStart(2, '0')}</p>
+            <p className="unwrap-kicker">Приглашение {romanNumeral(gift.id)}</p>
             <p className="unwrap-date">{gift.dateLabel}</p>
             <div className={`unwrap-envelope ${phase === 'opening' ? 'is-opening' : ''}`}>
               <div className="unwrap-flap" />
@@ -148,46 +148,52 @@ export function GiftModal({
                 aria-label="Нажми и удерживай, чтобы развернуть"
               >
                 <span className="unwrap-seal-ring" />
-                <span className="unwrap-seal-core">✦</span>
+                <span className="unwrap-seal-core">{romanNumeral(gift.id)}</span>
               </button>
             </div>
             <p className="unwrap-hint">
-              {progress > 0 && progress < 1 ? 'Ещё чуть-чуть…' : 'Нажми и удерживай, чтобы развернуть'}
+              {progress > 0 && progress < 1 ? 'Ещё мгновение…' : 'Нажми и удерживай печать'}
             </p>
           </div>
         ) : (
-          <div className="gift-reveal">
-            <div className="gift-visual">
-              <GiftIcon name={gift.icon} className="gift-icon" />
-            </div>
-            <span className={`gift-badge cat-${gift.category}`}>{gift.category}</span>
-            <h2 id="gift-title">{gift.title}</h2>
-            <p className="gift-date">{gift.dateLabel}</p>
-            <blockquote className="gift-note">{gift.note}</blockquote>
-            <div className="gift-actions">
-              {status === 'used' ? (
-                <p className="gift-status is-used">Использовали ✓</p>
-              ) : status === 'planned' ? (
-                <>
-                  <p className="gift-status">В планах</p>
-                  <button type="button" className="btn btn-gold" onClick={onUsed}>
-                    Использовали ✓
+          <article className="invitation">
+            <div className="invitation-frame">
+              <p className="invitation-kicker">Приглашение {romanNumeral(gift.id)}</p>
+              <GiftMark name={gift.mark} className="gift-mark" />
+              <span className="gift-badge">{gift.category}</span>
+              <h2 id="gift-title">{gift.title}</h2>
+              <p className="gift-date">{gift.dateLabel}</p>
+              <blockquote className="gift-note">{gift.note}</blockquote>
+              <p className="gift-pace">{CALENDAR.pace}</p>
+              <p className="gift-place">
+                <span>Место</span>
+                {placeLabel(gift)}
+              </p>
+              <div className="gift-actions">
+                {status === 'used' ? (
+                  <p className="gift-status is-used">Использовали ✓</p>
+                ) : status === 'planned' ? (
+                  <>
+                    <p className="gift-status">В планах</p>
+                    <button type="button" className="btn btn-ink" onClick={onUsed}>
+                      Использовали ✓
+                    </button>
+                  </>
+                ) : (
+                  <button type="button" className="btn btn-ink" onClick={onPlan}>
+                    Запомнить в планы
                   </button>
-                </>
-              ) : (
-                <button type="button" className="btn btn-gold" onClick={onPlan}>
-                  Запомнить в планы
-                </button>
-              )}
+                )}
+              </div>
             </div>
-          </div>
+          </article>
         )}
       </div>
     </div>
   )
 }
 
-function burstSparks(canvas: HTMLCanvasElement | null) {
+function shimmer(canvas: HTMLCanvasElement | null) {
   if (!canvas) return
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
@@ -204,32 +210,30 @@ function burstSparks(canvas: HTMLCanvasElement | null) {
   canvas.style.height = `${height}px`
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 
-  const sparks = Array.from({ length: 42 }, () => ({
-    x: width / 2,
-    y: height * 0.46,
-    vx: (Math.random() - 0.5) * 7,
-    vy: Math.random() * -6 - 1.5,
+  const motes = Array.from({ length: 18 }, () => ({
+    x: width / 2 + (Math.random() - 0.5) * 40,
+    y: height * 0.42 + (Math.random() - 0.5) * 20,
+    vx: (Math.random() - 0.5) * 1.4,
+    vy: Math.random() * -1.2 - 0.2,
     life: 1,
-    size: Math.random() * 2.4 + 0.8,
-    hue: Math.random() > 0.5 ? 42 : 28,
+    size: Math.random() * 1.4 + 0.4,
   }))
 
   const start = performance.now()
   const draw = (now: number) => {
     const elapsed = now - start
     ctx.clearRect(0, 0, width, height)
-    for (const spark of sparks) {
-      spark.x += spark.vx
-      spark.y += spark.vy
-      spark.vy += 0.12
-      spark.life -= 0.018
-      if (spark.life <= 0) continue
+    for (const mote of motes) {
+      mote.x += mote.vx
+      mote.y += mote.vy
+      mote.life -= 0.012
+      if (mote.life <= 0) continue
       ctx.beginPath()
-      ctx.fillStyle = `hsla(${spark.hue}, 70%, 72%, ${spark.life})`
-      ctx.arc(spark.x, spark.y, spark.size, 0, Math.PI * 2)
+      ctx.fillStyle = `rgba(166, 133, 78, ${mote.life * 0.7})`
+      ctx.arc(mote.x, mote.y, mote.size, 0, Math.PI * 2)
       ctx.fill()
     }
-    if (elapsed < 900) window.requestAnimationFrame(draw)
+    if (elapsed < 1100) window.requestAnimationFrame(draw)
     else ctx.clearRect(0, 0, width, height)
   }
 

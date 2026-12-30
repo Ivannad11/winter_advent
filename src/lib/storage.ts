@@ -1,3 +1,5 @@
+import { GIFTS } from '../data/gifts'
+
 export type GiftStatus = 'planned' | 'used'
 
 export interface AdventState {
@@ -6,7 +8,8 @@ export interface AdventState {
   previewMode: boolean
 }
 
-const STORAGE_KEY = 'winter-advent-impressions-v1'
+const STORAGE_KEY = 'winter-advent-impressions-v2'
+const VALID_IDS = new Set(GIFTS.map((gift) => gift.id))
 
 const DEFAULT_STATE: AdventState = {
   opened: [],
@@ -25,13 +28,13 @@ export function loadState(): AdventState {
 
     const parsed = JSON.parse(raw) as Partial<AdventState>
     const opened = Array.isArray(parsed.opened)
-      ? parsed.opened.filter((id): id is number => Number.isInteger(id))
+      ? parsed.opened.filter((id): id is number => Number.isInteger(id) && VALID_IDS.has(id))
       : []
     const statuses: Record<string, GiftStatus> = {}
 
     if (parsed.statuses && typeof parsed.statuses === 'object') {
       for (const [key, value] of Object.entries(parsed.statuses)) {
-        if (isGiftStatus(value)) statuses[key] = value
+        if (VALID_IDS.has(Number(key)) && isGiftStatus(value)) statuses[key] = value
       }
     }
 

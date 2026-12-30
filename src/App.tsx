@@ -3,7 +3,7 @@ import { EnvelopeCard } from './components/EnvelopeCard'
 import { GiftModal } from './components/GiftModal'
 import { Snowfall } from './components/Snowfall'
 import { CALENDAR, GIFTS, type Gift } from './data/gifts'
-import { formatUnlockLabel, isDayUnlocked } from './lib/dates'
+import { formatUnlockLabel, isGiftUnlocked } from './lib/dates'
 import { loadState, saveState, type AdventState, type GiftStatus } from './lib/storage'
 
 export default function App() {
@@ -29,7 +29,7 @@ export default function App() {
     () =>
       GIFTS.map((gift) => {
         const opened = state.opened.includes(gift.id)
-        const unlocked = isDayUnlocked(gift.day, state.previewMode)
+        const unlocked = isGiftUnlocked(gift, state.previewMode)
         return {
           gift,
           opened,
@@ -43,7 +43,7 @@ export default function App() {
   const openGift = (gift: Gift, locked: boolean) => {
     if (locked) {
       setShakingId(gift.id)
-      setToast(formatUnlockLabel(gift.day))
+      setToast(formatUnlockLabel(gift))
       window.setTimeout(() => setShakingId(null), 420)
       return
     }
@@ -66,8 +66,7 @@ export default function App() {
   return (
     <div className="app">
       <Snowfall />
-      <div className="glow glow-a" aria-hidden="true" />
-      <div className="glow glow-b" aria-hidden="true" />
+      <div className="paper-grain" aria-hidden="true" />
 
       <header className="hero">
         <p className="hero-kicker">{CALENDAR.kicker}</p>
@@ -76,7 +75,7 @@ export default function App() {
         <div className="progress" aria-live="polite">
           <div className="progress-meta">
             <span>
-              Открыто {openedCount} из {GIFTS.length} подарков
+              Открыто {openedCount} из {GIFTS.length}
             </span>
             <span>{progress}%</span>
           </div>
@@ -86,13 +85,14 @@ export default function App() {
         </div>
       </header>
 
-      <main className="calendar" aria-label="Календарь подарков">
-        {cards.map(({ gift, opened, locked, status }) => (
+      <main className="calendar" aria-label="Календарь приглашений">
+        {cards.map(({ gift, opened, locked, status }, index) => (
           <EnvelopeCard
             key={gift.id}
             gift={gift}
             opened={opened}
             locked={locked}
+            featured={index === GIFTS.length - 1}
             status={status}
             shaking={shakingId === gift.id}
             onOpen={() => openGift(gift, locked)}
@@ -108,11 +108,13 @@ export default function App() {
             setState((current) => ({ ...current, previewMode: !current.previewMode }))
           }
         >
-          {state.previewMode
-            ? 'Режим превью (все дни открыты)'
-            : 'Режим по датам (1–10 января)'}
+          {state.previewMode ? 'Режим превью' : 'Режим по датам'}
         </button>
-        <p>Нажми, чтобы переключить режим календаря</p>
+        <p>
+          {state.previewMode
+            ? 'Все конверты можно открыть сейчас'
+            : 'Конверты открываются раз в три дня'}
+        </p>
       </footer>
 
       {toast ? (

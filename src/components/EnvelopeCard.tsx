@@ -5,16 +5,20 @@ import { GiftMark } from './GiftMark'
 interface EnvelopeCardProps {
   gift: Gift
   opened: boolean
+  locked: boolean
   featured?: boolean
   status?: GiftStatus
+  shaking: boolean
   onOpen: () => void
 }
 
 export function EnvelopeCard({
   gift,
   opened,
+  locked,
   featured = false,
   status,
+  shaking,
   onOpen,
 }: EnvelopeCardProps) {
   const numeral = romanNumeral(gift.id)
@@ -25,14 +29,20 @@ export function EnvelopeCard({
       className={[
         'envelope',
         opened ? 'is-open' : 'is-sealed',
+        locked ? 'is-locked' : '',
         featured ? 'is-featured' : '',
+        shaking ? 'is-shaking' : '',
         status === 'used' ? 'is-used' : '',
       ]
         .filter(Boolean)
         .join(' ')}
       onClick={onOpen}
       aria-label={
-        opened ? `${gift.title}. Открытое приглашение` : `Конверт ${numeral}. Можно открыть`
+        opened
+          ? `${gift.title}. Открытое приглашение`
+          : locked
+            ? `Конверт ${numeral}. Сначала открой предыдущий`
+            : `Конверт ${numeral}. Разгадать загадку`
       }
     >
       <span className="envelope-body">
@@ -52,7 +62,7 @@ export function EnvelopeCard({
             <span className="envelope-seal" aria-hidden="true">
               <span>{numeral}</span>
             </span>
-            <span className="envelope-date">Разгадать загадку</span>
+            <span className="envelope-date">{locked ? 'Сначала предыдущий' : 'Разгадать загадку'}</span>
           </>
         )}
       </span>

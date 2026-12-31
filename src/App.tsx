@@ -8,6 +8,7 @@ import { loadState, saveState, type AdventState, type GiftStatus } from './lib/s
 export default function App() {
   const [state, setState] = useState<AdventState>(() => loadState())
   const [activeGift, setActiveGift] = useState<Gift | null>(null)
+  const [shakingId, setShakingId] = useState<number | null>(null)
   const [toast, setToast] = useState<string | null>(null)
 
   useEffect(() => {
@@ -25,13 +26,28 @@ export default function App() {
 
   const cards = useMemo(
     () =>
-      GIFTS.map((gift) => ({
-        gift,
-        opened: state.opened.includes(gift.id),
-        status: state.statuses[String(gift.id)] as GiftStatus | undefined,
-      })),
+      GIFTS.map((gift, index) => {
+        const opened = state.opened.includes(gift.id)
+        const previousOpened = index === 0 || state.opened.includes(GIFTS[index - 1].id)
+        return {
+          gift,
+          opened,
+          locked: !opened && !previousOpened,
+          status: state.statuses[String(gift.id)] as GiftStatus | undefined,
+        }
+      }),
     [state],
   )
+
+  const openGift = (gift: Gift, locked: boolean) => {
+    if (locked) {
+      setShakingId(gift.id)
+      setToast('Сначала открой предыдущий конверт')
+      window.setTimeout(() => setShakingId(null), 420)
+      return
+    }
+    setActiveGift(gift)
+  }
 
   const markOpened = (id: number) => {
     setState((current) =>
@@ -69,20 +85,22 @@ export default function App() {
       </header>
 
       <main className="calendar" aria-label="Календарь приглашений">
-        {cards.map(({ gift, opened, status }, index) => (
+        {cards.map(({ gift, opened, locked, status }, index) => (
           <EnvelopeCard
             key={gift.id}
             gift={gift}
             opened={opened}
+            locked={locked}
             featured={index === GIFTS.length - 1}
             status={status}
-            onOpen={() => setActiveGift(gift)}
+            shaking={shakingId === gift.id}
+            onOpen={() => openGift(gift, locked)}
           />
         ))}
       </main>
 
       <footer className="footer">
-        <p>Открывать нужно поэтапно, разгадывая загадки</p>
+        <p>Следующий конверт открывается после предыдущего</p>
       </footer>
 
       {toast ? (

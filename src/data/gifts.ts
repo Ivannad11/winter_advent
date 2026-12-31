@@ -1,4 +1,4 @@
-export type GiftCategory = 'Движ' | 'Релакс' | 'Ужин' | 'Зима'
+export type GiftCategory = 'Движ' | 'Релакс' | 'Ужин' | 'Зима' | 'Уют'
 
 export type GiftMark =
   | 'trampoline'
@@ -8,6 +8,8 @@ export type GiftMark =
   | 'dinner'
   | 'snowboard'
   | 'banya'
+  | 'scent'
+  | 'linen'
 
 export interface Gift {
   id: number
@@ -16,6 +18,8 @@ export interface Gift {
   dateLabel: string
   title: string
   category: GiftCategory
+  /** Вторая метка рядом с категорией, например «Аромат» или «Дом». */
+  categoryDetail?: string
   note: string
   mark: GiftMark
   /** Конкретное место, если оно уже известно. Иначе карточка покажет общую пометку. */
@@ -24,7 +28,7 @@ export interface Gift {
 
 export const CALENDAR = {
   title: 'Твой зимний адвент',
-  kicker: 'Семь зимних приглашений',
+  kicker: 'Девять зимних приглашений',
   greeting:
     'Конверты открываются раз в три дня, без спешки. Когда приглашение уже в руках, удобный вечер можно выбрать спокойно, в ближайшие два-три дня.',
   year: 2027,
@@ -34,7 +38,7 @@ export const CALENDAR = {
 
 /**
  * Чтобы добавить слот, допишите объект в GIFTS и задайте unlockDay.
- * Сейчас конверты открываются 2, 5, 8, 11, 14, 17 и 20 января.
+ * Сейчас конверты открываются 2, 5, 8, 11, 14, 17, 20, 23 и 26 января.
  */
 export const GIFTS: Gift[] = [
   {
@@ -102,6 +106,28 @@ export const GIFTS: Gift[] = [
     mark: 'banya',
     note: 'Тёплый пар, чай и полный перезапуск после активных дней. Давай просто погреемся, помолчим и выйдем оттуда как новые.',
   },
+  {
+    id: 8,
+    unlockDay: 23,
+    dateLabel: '23 января',
+    title: 'Духи для дома',
+    category: 'Уют',
+    categoryDetail: 'Аромат',
+    mark: 'scent',
+    place: 'Выберем твой любимый аромат вместе',
+    note: 'Хочу, чтобы дома пахло тихо и тепло, как тебе нравится. Пусть этот аромат остаётся с нами в обычные зимние вечера, а не только в праздники.',
+  },
+  {
+    id: 9,
+    unlockDay: 26,
+    dateLabel: '26 января',
+    title: 'Постельное бельё',
+    category: 'Уют',
+    categoryDetail: 'Дом',
+    mark: 'linen',
+    place: 'Выберешь комплект, в который захочется нырять каждый вечер',
+    note: 'Хочу, чтобы вечер заканчивался мягко, а утро начиналось красиво и спокойно. Пусть дома станет ещё чуть уютнее, без повода и без спешки.',
+  },
 ]
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X']
@@ -112,4 +138,8 @@ export function romanNumeral(id: number): string {
 
 export function placeLabel(gift: Gift): string {
   return gift.place?.trim() || CALENDAR.placeFallback
+}
+
+export function categoryLabel(gift: Gift): string {
+  return gift.categoryDetail ? `${gift.category} · ${gift.categoryDetail}` : gift.category
 }

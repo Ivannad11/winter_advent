@@ -1,4 +1,4 @@
-import { romanNumeral, type Gift } from '../data/gifts'
+import { categoryLabel, romanNumeral, type Gift } from '../data/gifts'
 import type { GiftStatus } from '../lib/storage'
 import { GiftMark } from './GiftMark'
 
@@ -54,7 +54,7 @@ export function EnvelopeCard({
             <GiftMark name={gift.mark} className="envelope-mark" />
             <span className="envelope-title">{gift.title}</span>
             <span className="envelope-meta">
-              {status === 'used' ? 'Использовали ✓' : status === 'planned' ? 'В планах' : gift.category}
+              {status === 'used' ? 'Использовали ✓' : status === 'planned' ? 'В планах' : categoryLabel(gift)}
             </span>
           </>
         ) : (

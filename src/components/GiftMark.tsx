@@ -90,4 +90,21 @@ const marks: Record<GiftMarkName, ReactNode> = {
       <path d="M28 20c1-3 2-4 2-4M36 16c1-3 2-4 2-4M44 20c1-3 2-4 2-4" />
     </>
   ),
+  scent: (
+    <>
+      <path d="M30 30h12v22H30z" />
+      <path d="M33 30v-6h6v6" />
+      <path d="M36 18c0-3 2-5 2-5" />
+      <path d="M32 16c-1-3 1-5 1-5" />
+      <path d="M40 16c1-3-1-5-1-5" />
+    </>
+  ),
+  linen: (
+    <>
+      <path d="M18 28h36v24H18z" />
+      <path d="M18 36h36" />
+      <path d="M24 28c0-5 4-8 8-8h8c4 0 8 3 8 8" />
+      <path d="M28 44h16" />
+    </>
+  ),
 }

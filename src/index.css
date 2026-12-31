@@ -658,16 +658,13 @@ button {
 
 @media (min-width: 980px) {
   .calendar {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
   }
 
-  .envelope {
-    grid-column: span 2;
-  }
-
+  .envelope,
   .envelope.is-featured {
-    grid-column: 3 / span 2;
+    grid-column: auto;
   }
 
   .envelope-body,

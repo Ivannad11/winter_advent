@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { CALENDAR, placeLabel, romanNumeral, type Gift } from '../data/gifts'
+import { CALENDAR, categoryLabel, placeLabel, romanNumeral, type Gift } from '../data/gifts'
 import type { GiftStatus } from '../lib/storage'
 import { GiftMark } from './GiftMark'
 
@@ -160,7 +160,7 @@ export function GiftModal({
             <div className="invitation-frame">
               <p className="invitation-kicker">Приглашение {romanNumeral(gift.id)}</p>
               <GiftMark name={gift.mark} className="gift-mark" />
-              <span className="gift-badge">{gift.category}</span>
+              <span className="gift-badge">{categoryLabel(gift)}</span>
               <h2 id="gift-title">{gift.title}</h2>
               <p className="gift-date">{gift.dateLabel}</p>
               <blockquote className="gift-note">{gift.note}</blockquote>

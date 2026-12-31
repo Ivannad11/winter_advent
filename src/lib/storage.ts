@@ -5,7 +5,6 @@ export type GiftStatus = 'planned' | 'used'
 export interface AdventState {
   opened: number[]
   statuses: Record<string, GiftStatus>
-  previewMode: boolean
 }
 
 const STORAGE_KEY = 'winter-advent-impressions-v2'
@@ -14,7 +13,6 @@ const VALID_IDS = new Set(GIFTS.map((gift) => gift.id))
 const DEFAULT_STATE: AdventState = {
   opened: [],
   statuses: {},
-  previewMode: true,
 }
 
 function isGiftStatus(value: unknown): value is GiftStatus {
@@ -38,11 +36,7 @@ export function loadState(): AdventState {
       }
     }
 
-    return {
-      opened,
-      statuses,
-      previewMode: parsed.previewMode !== false,
-    }
+    return { opened, statuses }
   } catch {
     return { ...DEFAULT_STATE, opened: [], statuses: {} }
   }

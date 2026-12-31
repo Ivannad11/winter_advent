@@ -3,13 +3,11 @@ import { EnvelopeCard } from './components/EnvelopeCard'
 import { GiftModal } from './components/GiftModal'
 import { Snowfall } from './components/Snowfall'
 import { CALENDAR, GIFTS, type Gift } from './data/gifts'
-import { formatUnlockLabel, isGiftUnlocked } from './lib/dates'
 import { loadState, saveState, type AdventState, type GiftStatus } from './lib/storage'
 
 export default function App() {
   const [state, setState] = useState<AdventState>(() => loadState())
   const [activeGift, setActiveGift] = useState<Gift | null>(null)
-  const [shakingId, setShakingId] = useState<number | null>(null)
   const [toast, setToast] = useState<string | null>(null)
 
   useEffect(() => {
@@ -27,28 +25,13 @@ export default function App() {
 
   const cards = useMemo(
     () =>
-      GIFTS.map((gift) => {
-        const opened = state.opened.includes(gift.id)
-        const unlocked = isGiftUnlocked(gift, state.previewMode)
-        return {
-          gift,
-          opened,
-          locked: !opened && !unlocked,
-          status: state.statuses[String(gift.id)] as GiftStatus | undefined,
-        }
-      }),
+      GIFTS.map((gift) => ({
+        gift,
+        opened: state.opened.includes(gift.id),
+        status: state.statuses[String(gift.id)] as GiftStatus | undefined,
+      })),
     [state],
   )
-
-  const openGift = (gift: Gift, locked: boolean) => {
-    if (locked) {
-      setShakingId(gift.id)
-      setToast(formatUnlockLabel(gift))
-      window.setTimeout(() => setShakingId(null), 420)
-      return
-    }
-    setActiveGift(gift)
-  }
 
   const markOpened = (id: number) => {
     setState((current) =>
@@ -86,35 +69,20 @@ export default function App() {
       </header>
 
       <main className="calendar" aria-label="Календарь приглашений">
-        {cards.map(({ gift, opened, locked, status }, index) => (
+        {cards.map(({ gift, opened, status }, index) => (
           <EnvelopeCard
             key={gift.id}
             gift={gift}
             opened={opened}
-            locked={locked}
             featured={index === GIFTS.length - 1}
             status={status}
-            shaking={shakingId === gift.id}
-            onOpen={() => openGift(gift, locked)}
+            onOpen={() => setActiveGift(gift)}
           />
         ))}
       </main>
 
       <footer className="footer">
-        <button
-          type="button"
-          className="mode-toggle"
-          onClick={() =>
-            setState((current) => ({ ...current, previewMode: !current.previewMode }))
-          }
-        >
-          {state.previewMode ? 'Режим превью' : 'Режим по датам'}
-        </button>
-        <p>
-          {state.previewMode
-            ? 'Все конверты можно открыть сейчас'
-            : 'Конверты открываются раз в три дня'}
-        </p>
+        <p>Любой конверт можно открыть сразу</p>
       </footer>
 
       {toast ? (
@@ -127,7 +95,6 @@ export default function App() {
         <GiftModal
           gift={activeGift}
           alreadyOpened={state.opened.includes(activeGift.id)}
-          previewMode={state.previewMode}
           status={state.statuses[String(activeGift.id)]}
           onClose={() => setActiveGift(null)}
           onRevealed={() => markOpened(activeGift.id)}

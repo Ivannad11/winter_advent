@@ -7,7 +7,6 @@ import { GiftMark } from './GiftMark'
 interface GiftModalProps {
   gift: Gift
   alreadyOpened: boolean
-  previewMode: boolean
   status?: GiftStatus
   onClose: () => void
   onRevealed: () => void
@@ -18,7 +17,6 @@ interface GiftModalProps {
 export function GiftModal({
   gift,
   alreadyOpened,
-  previewMode,
   status,
   onClose,
   onRevealed,
@@ -92,7 +90,7 @@ export function GiftModal({
         {phase !== 'revealed' ? (
           <div className="unwrap">
             <p className="unwrap-kicker">Приглашение {romanNumeral(gift.id)}</p>
-            <p className="unwrap-date">{gift.dateLabel}</p>
+            <p className="unwrap-date">Можно открыть сразу</p>
             <div className={`unwrap-envelope ${phase === 'opening' ? 'is-opening' : ''}`}>
               <div className="unwrap-flap" />
               <div className="unwrap-letter" aria-hidden="true" />
@@ -137,11 +135,6 @@ export function GiftModal({
                   Подсказка
                 </button>
                 {hintVisible ? <p className="riddle-hint">{gift.hint}</p> : null}
-                {previewMode ? (
-                  <button type="button" className="riddle-preview" onClick={finishOpen}>
-                    Показать ответ (превью)
-                  </button>
-                ) : null}
               </form>
             ) : (
               <p className="unwrap-hint">Печать раскрывается…</p>
@@ -154,7 +147,7 @@ export function GiftModal({
               <GiftMark name={gift.mark} className="gift-mark" />
               <span className="gift-badge">{categoryLabel(gift)}</span>
               <h2 id="gift-title">{gift.title}</h2>
-              <p className="gift-date">{gift.dateLabel}</p>
+              <p className="gift-date">Когда захочется</p>
               <blockquote className="gift-note">{gift.note}</blockquote>
               <p className="gift-pace">{CALENDAR.pace}</p>
               <p className="gift-place">

@@ -1,11 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { CALENDAR, categoryLabel, placeLabel, romanNumeral, type Gift } from '../data/gifts'
+import { isAcceptedAnswer } from '../lib/answer'
 import type { GiftStatus } from '../lib/storage'
 import { GiftMark } from './GiftMark'
 
 interface GiftModalProps {
   gift: Gift
   alreadyOpened: boolean
+  previewMode: boolean
   status?: GiftStatus
   onClose: () => void
   onRevealed: () => void
@@ -13,11 +15,10 @@ interface GiftModalProps {
   onUsed: () => void
 }
 
-const HOLD_MS = 1100
-
 export function GiftModal({
   gift,
   alreadyOpened,
+  previewMode,
   status,
   onClose,
   onRevealed,
@@ -27,9 +28,10 @@ export function GiftModal({
   const [phase, setPhase] = useState<'sealed' | 'opening' | 'revealed'>(
     alreadyOpened ? 'revealed' : 'sealed',
   )
-  const [progress, setProgress] = useState(alreadyOpened ? 1 : 0)
-  const holdRef = useRef<number | null>(null)
-  const startRef = useRef(0)
+  const [answer, setAnswer] = useState('')
+  const [hintVisible, setHintVisible] = useState(false)
+  const [error, setError] = useState(false)
+  const [shake, setShake] = useState(false)
   const openedRef = useRef(alreadyOpened)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const reduceMotion =
@@ -49,27 +51,9 @@ export function GiftModal({
     }
   }, [onClose])
 
-  const stopHold = () => {
-    if (holdRef.current !== null) {
-      window.cancelAnimationFrame(holdRef.current)
-      holdRef.current = null
-    }
-  }
-
-  useEffect(() => {
-    return () => {
-      if (holdRef.current !== null) {
-        window.cancelAnimationFrame(holdRef.current)
-        holdRef.current = null
-      }
-    }
-  }, [])
-
   const finishOpen = () => {
     if (openedRef.current) return
     openedRef.current = true
-    stopHold()
-    setProgress(1)
     setPhase('opening')
     shimmer(canvasRef.current)
     window.setTimeout(() => {
@@ -78,30 +62,17 @@ export function GiftModal({
     }, reduceMotion ? 80 : 780)
   }
 
-  const startHold = () => {
-    if (openedRef.current || phase !== 'sealed') return
-    if (reduceMotion) {
+  const submitAnswer = (event?: FormEvent) => {
+    event?.preventDefault()
+    if (phase !== 'sealed' || openedRef.current) return
+    if (isAcceptedAnswer(answer, gift.answers)) {
+      setError(false)
       finishOpen()
       return
     }
-    startRef.current = performance.now()
-    const tick = (now: number) => {
-      const next = Math.min(1, (now - startRef.current) / HOLD_MS)
-      setProgress(next)
-      if (next >= 1) {
-        finishOpen()
-        return
-      }
-      holdRef.current = window.requestAnimationFrame(tick)
-    }
-    holdRef.current = window.requestAnimationFrame(tick)
-    if (navigator.vibrate) navigator.vibrate(8)
-  }
-
-  const cancelHold = () => {
-    if (openedRef.current) return
-    stopHold()
-    setProgress(0)
+    setError(true)
+    setShake(true)
+    window.setTimeout(() => setShake(false), 420)
   }
 
   return (
@@ -111,7 +82,7 @@ export function GiftModal({
         className={`modal-sheet phase-${phase}`}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="gift-title"
+        aria-labelledby={phase === 'revealed' ? 'gift-title' : 'riddle-title'}
       >
         <canvas ref={canvasRef} className="spark-canvas" aria-hidden="true" />
         <button type="button" className="modal-close" onClick={onClose} aria-label="Закрыть">
@@ -125,35 +96,56 @@ export function GiftModal({
             <div className={`unwrap-envelope ${phase === 'opening' ? 'is-opening' : ''}`}>
               <div className="unwrap-flap" />
               <div className="unwrap-letter" aria-hidden="true" />
-              <button
-                type="button"
-                className="unwrap-seal"
-                style={{ ['--progress' as string]: String(progress) }}
-                onPointerDown={(event) => {
-                  event.preventDefault()
-                  event.currentTarget.setPointerCapture(event.pointerId)
-                  startHold()
-                }}
-                onPointerUp={cancelHold}
-                onPointerCancel={cancelHold}
-                onKeyDown={(event) => {
-                  if (event.key === ' ' || event.key === 'Enter') {
-                    event.preventDefault()
-                    startHold()
-                  }
-                }}
-                onKeyUp={(event) => {
-                  if (event.key === ' ' || event.key === 'Enter') cancelHold()
-                }}
-                aria-label="Нажми и удерживай, чтобы развернуть"
-              >
-                <span className="unwrap-seal-ring" />
+              <div className={`unwrap-seal ${phase === 'opening' ? 'is-opening' : ''}`} aria-hidden="true">
                 <span className="unwrap-seal-core">{romanNumeral(gift.id)}</span>
-              </button>
+              </div>
             </div>
-            <p className="unwrap-hint">
-              {progress > 0 && progress < 1 ? 'Ещё мгновение…' : 'Нажми и удерживай печать'}
-            </p>
+
+            {phase === 'sealed' ? (
+              <form className="riddle" onSubmit={submitAnswer}>
+                <h2 id="riddle-title">Загадка конверта</h2>
+                <p className="riddle-text">{gift.riddle}</p>
+                <label className="riddle-label" htmlFor="riddle-answer">
+                  Ключевое слово
+                </label>
+                <input
+                  id="riddle-answer"
+                  className={`riddle-input ${shake ? 'is-shaking' : ''}`}
+                  value={answer}
+                  onChange={(event) => {
+                    setAnswer(event.target.value)
+                    if (error) setError(false)
+                  }}
+                  placeholder="Введите ключевое слово…"
+                  autoComplete="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                />
+                <button type="submit" className="btn btn-ink">
+                  Распечатать конверт
+                </button>
+                {error ? (
+                  <p className="riddle-error" role="status">
+                    Почти… попробуй ещё раз или загляни в подсказку
+                  </p>
+                ) : null}
+                <button
+                  type="button"
+                  className="riddle-hint-toggle"
+                  onClick={() => setHintVisible(true)}
+                >
+                  Подсказка
+                </button>
+                {hintVisible ? <p className="riddle-hint">{gift.hint}</p> : null}
+                {previewMode ? (
+                  <button type="button" className="riddle-preview" onClick={finishOpen}>
+                    Показать ответ (превью)
+                  </button>
+                ) : null}
+              </form>
+            ) : (
+              <p className="unwrap-hint">Печать раскрывается…</p>
+            )}
           </div>
         ) : (
           <article className="invitation">

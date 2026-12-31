@@ -127,6 +127,7 @@ export default function App() {
         <GiftModal
           gift={activeGift}
           alreadyOpened={state.opened.includes(activeGift.id)}
+          previewMode={state.previewMode}
           status={state.statuses[String(activeGift.id)]}
           onClose={() => setActiveGift(null)}
           onRevealed={() => markOpened(activeGift.id)}

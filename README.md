@@ -26,3 +26,15 @@ npm run build
 ```
 
 Открытые конверты, статусы «в планах / использовали» и выбранный режим календаря сохраняются в `localStorage`.
+
+## GitHub Pages
+
+Сайт публикуется по адресу https://ivannad11.github.io/winter_advent/
+
+Сборка для Pages:
+
+```bash
+npm run build:pages
+```
+
+После пуша в `main` workflow `.github/workflows/pages.yml` собирает проект и выкладывает его на GitHub Pages. В настройках репозитория источник публикации должен быть **GitHub Actions**.

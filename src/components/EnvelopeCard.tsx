@@ -1,4 +1,4 @@
-import { categoryLabel, romanNumeral, type Gift } from '../data/gifts'
+import { categoryLabel, giftOrder, romanNumeral, type Gift } from '../data/gifts'
 import type { GiftStatus } from '../lib/storage'
 import { GiftMark } from './GiftMark'
 
@@ -21,7 +21,7 @@ export function EnvelopeCard({
   shaking,
   onOpen,
 }: EnvelopeCardProps) {
-  const numeral = romanNumeral(gift.id)
+  const numeral = romanNumeral(giftOrder(gift))
 
   return (
     <button

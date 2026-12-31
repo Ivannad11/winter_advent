@@ -28,7 +28,7 @@ export default function App() {
     () =>
       GIFTS.map((gift, index) => {
         const opened = state.opened.includes(gift.id)
-        const previousOpened = index === 0 || state.opened.includes(GIFTS[index - 1].id)
+        const previousOpened = GIFTS.slice(0, index).every((item) => state.opened.includes(item.id))
         return {
           gift,
           opened,

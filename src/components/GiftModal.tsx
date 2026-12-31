@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { categoryLabel, placeLabel, romanNumeral, type Gift } from '../data/gifts'
+import { categoryLabel, giftOrder, placeLabel, romanNumeral, type Gift } from '../data/gifts'
 import { isAcceptedAnswer } from '../lib/answer'
 import type { GiftStatus } from '../lib/storage'
 import { GiftMark } from './GiftMark'
@@ -89,13 +89,13 @@ export function GiftModal({
 
         {phase !== 'revealed' ? (
           <div className="unwrap">
-            <p className="unwrap-kicker">Приглашение {romanNumeral(gift.id)}</p>
+            <p className="unwrap-kicker">Приглашение {romanNumeral(giftOrder(gift))}</p>
             <p className="unwrap-date">Сначала разгадай загадку</p>
             <div className={`unwrap-envelope ${phase === 'opening' ? 'is-opening' : ''}`}>
               <div className="unwrap-flap" />
               <div className="unwrap-letter" aria-hidden="true" />
               <div className={`unwrap-seal ${phase === 'opening' ? 'is-opening' : ''}`} aria-hidden="true">
-                <span className="unwrap-seal-core">{romanNumeral(gift.id)}</span>
+                <span className="unwrap-seal-core">{romanNumeral(giftOrder(gift))}</span>
               </div>
             </div>
 
@@ -143,7 +143,7 @@ export function GiftModal({
         ) : (
           <article className="invitation">
             <div className="invitation-frame">
-              <p className="invitation-kicker">Приглашение {romanNumeral(gift.id)}</p>
+              <p className="invitation-kicker">Приглашение {romanNumeral(giftOrder(gift))}</p>
               <GiftMark name={gift.mark} className="gift-mark" />
               <span className="gift-badge">{categoryLabel(gift)}</span>
               <h2 id="gift-title">{gift.title}</h2>

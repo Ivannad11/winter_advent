@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { CALENDAR, categoryLabel, placeLabel, romanNumeral, type Gift } from '../data/gifts'
+import { categoryLabel, placeLabel, romanNumeral, type Gift } from '../data/gifts'
 import { isAcceptedAnswer } from '../lib/answer'
 import type { GiftStatus } from '../lib/storage'
 import { GiftMark } from './GiftMark'
@@ -90,7 +90,7 @@ export function GiftModal({
         {phase !== 'revealed' ? (
           <div className="unwrap">
             <p className="unwrap-kicker">Приглашение {romanNumeral(gift.id)}</p>
-            <p className="unwrap-date">Можно открыть сразу</p>
+            <p className="unwrap-date">Сначала разгадай загадку</p>
             <div className={`unwrap-envelope ${phase === 'opening' ? 'is-opening' : ''}`}>
               <div className="unwrap-flap" />
               <div className="unwrap-letter" aria-hidden="true" />
@@ -149,7 +149,6 @@ export function GiftModal({
               <h2 id="gift-title">{gift.title}</h2>
               <p className="gift-date">Когда захочется</p>
               <blockquote className="gift-note">{gift.note}</blockquote>
-              <p className="gift-pace">{CALENDAR.pace}</p>
               <p className="gift-place">
                 <span>Место</span>
                 {placeLabel(gift)}

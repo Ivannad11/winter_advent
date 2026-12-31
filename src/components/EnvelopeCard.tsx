@@ -52,7 +52,7 @@ export function EnvelopeCard({
             <span className="envelope-seal" aria-hidden="true">
               <span>{numeral}</span>
             </span>
-            <span className="envelope-date">Можно открыть</span>
+            <span className="envelope-date">Разгадать загадку</span>
           </>
         )}
       </span>

@@ -82,7 +82,7 @@ export default function App() {
       </main>
 
       <footer className="footer">
-        <p>Любой конверт можно открыть сразу</p>
+        <p>Открывать нужно поэтапно, разгадывая загадки</p>
       </footer>
 
       {toast ? (
